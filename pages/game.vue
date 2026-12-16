@@ -300,7 +300,7 @@ watch(() => appStore.currentGame?.players, async (newPlayers: typeof appStore.cu
           <!-- Bouton Fullscreen -->
           <button
               @click="toggleFullscreen"
-              class="flex items-center justify-center bg-gradient-to-r from-purple-600 to-purple-700 text-white w-10 h-10 tab:w-11 tab:h-11 rounded-lg font-semibold shadow-lg hover:from-purple-700 hover:to-purple-800 transition-all hover:-translate-y-0.5 flex-shrink-0"
+              class="tab:hidden flex items-center justify-center bg-gradient-to-r from-purple-600 to-purple-700 text-white w-10 h-10 tab:w-11 tab:h-11 rounded-lg font-semibold shadow-lg hover:from-purple-700 hover:to-purple-800 transition-all hover:-translate-y-0.5 flex-shrink-0"
               :title="isFullscreen ? 'Quitter plein écran (ESC)' : 'Plein écran (F11)'">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
