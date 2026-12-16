@@ -6,7 +6,7 @@ const appStore = useAppStore()
 const showPopup = ref(false)
 const showTimerPopup = ref(false)
 const showPinsModal = ref(false)
-const { isFullscreen, toggleFullscreen, handleFullscreenChange } = useFullscreen()
+const { isFullscreen, installed: installedApp, toggleFullscreen, handleFullscreenChange } = useFullscreen()
 const { isDarkMode, toggleTheme } = useTheme()
 const { showToast } = useToast()
 const {
@@ -264,6 +264,7 @@ watch(() => appStore.currentGame?.players, async (newPlayers: typeof appStore.cu
 
           <!-- Tablette : second bouton plein écran avec légende, dans la barre (le bouton flottant est masqué ici pour ne rien recouvrir) -->
           <button
+              v-if="!installedApp"
               @click="toggleFullscreen"
               class="hidden tab:flex items-center gap-2 min-h-[44px] px-4 rounded-full bg-purple-700 text-white border-2 border-white/80 text-sm font-semibold shadow-lg flex-shrink-0"
               :aria-label="isFullscreen ? 'Quitter le plein écran' : 'Passer en plein écran'">
@@ -299,6 +300,7 @@ watch(() => appStore.currentGame?.players, async (newPlayers: typeof appStore.cu
 
           <!-- Bouton Fullscreen -->
           <button
+              v-if="!installedApp"
               @click="toggleFullscreen"
               class="tab:hidden flex items-center justify-center bg-gradient-to-r from-purple-600 to-purple-700 text-white w-10 h-10 tab:w-11 tab:h-11 rounded-lg font-semibold shadow-lg hover:from-purple-700 hover:to-purple-800 transition-all hover:-translate-y-0.5 flex-shrink-0"
               :title="isFullscreen ? 'Quitter plein écran (ESC)' : 'Plein écran (F11)'">
@@ -471,6 +473,7 @@ watch(() => appStore.currentGame?.players, async (newPlayers: typeof appStore.cu
 
     <!-- Second bouton plein écran : flottant en bas à droite, avec légende, toujours accessible en jeu -->
     <button
+        v-if="!installedApp"
         @click="toggleFullscreen"
         class="fixed bottom-4 right-4 z-40 tab:hidden flex items-center gap-2 min-h-[44px] px-4 rounded-full bg-purple-700 text-white border-2 border-white/80 text-sm font-semibold shadow-2xl"
         :aria-label="isFullscreen ? 'Quitter le plein écran' : 'Passer en plein écran'">

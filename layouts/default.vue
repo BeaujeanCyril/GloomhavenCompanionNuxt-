@@ -2,7 +2,7 @@
 <script setup lang="ts">
 const appStore = useAppStore()
 const showPopup = ref(false)
-const { isFullscreen, handleFullscreenChange } = useFullscreen()
+const { isFullscreen, installed: installedApp, handleFullscreenChange } = useFullscreen()
 const { isDarkMode, toggleTheme, initTheme } = useTheme()
 
 const navigateToHome = () => {
@@ -30,9 +30,9 @@ onUnmounted(() => {
       :class="isDarkMode
         ? 'bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900'
         : 'bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50'">
-    <!-- AppBar (masquée en fullscreen) -->
+    <!-- AppBar (masquée en plein écran du navigateur ; gardée dans l'appli installée, où l'on ne peut pas quitter le plein écran) -->
     <nav
-        v-if="!isFullscreen"
+        v-if="!isFullscreen || installedApp"
         class="shadow-2xl transition-colors duration-300"
         :class="isDarkMode
           ? 'bg-gradient-to-r from-gray-900 to-gray-800 border-b border-white/10'
@@ -66,6 +66,9 @@ onUnmounted(() => {
 
         <!-- Actions à droite -->
         <div class="flex items-center gap-2">
+          <!-- Installer l'appli (caché si déjà installée) -->
+          <InstallApp />
+
           <!-- Toggle Dark Mode -->
           <button
               @click="toggleTheme"

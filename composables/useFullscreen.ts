@@ -49,7 +49,22 @@ export const useFullscreen = () => {
 
   const handleFullscreenChange = () => refresh()
 
+  // Appli installée : déjà en plein écran, rien à basculer (le bouton « Plein écran » n'a plus lieu d'être)
+  const installed = useState('fsInstalled', () => false)
+  const refreshInstalled = () => { installed.value = installedShell(); refresh() }
+  const mqls: MediaQueryList[] = []
+  onMounted(() => {
+    refreshInstalled()
+    for (const m of ['fullscreen', 'standalone']) {
+      const q = window.matchMedia(`(display-mode: ${m})`)
+      q.addEventListener?.('change', refreshInstalled)
+      mqls.push(q)
+    }
+  })
+  onBeforeUnmount(() => { mqls.forEach(q => q.removeEventListener?.('change', refreshInstalled)); mqls.length = 0 })
+
   return {
+    installed,
     isFullscreen,
     toggleFullscreen,
     handleFullscreenChange

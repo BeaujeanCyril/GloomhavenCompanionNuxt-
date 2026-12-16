@@ -41,5 +41,23 @@ export default defineNuxtConfig({
         }
     },
 
+    app: {
+        head: {
+            title: 'Gloomhaven Companion',
+            meta: [
+                { name: 'theme-color', content: '#111827' },
+                { name: 'mobile-web-app-capable', content: 'yes' },
+                { name: 'apple-mobile-web-app-capable', content: 'yes' },
+                { name: 'apple-mobile-web-app-title', content: 'Gloomhaven' }
+            ],
+            link: [
+                { rel: 'manifest', href: '/manifest.webmanifest' },
+                { rel: 'icon', href: '/favicon.ico', sizes: '48x48' },
+                { rel: 'icon', type: 'image/png', href: '/icon-192.png', sizes: '192x192' },
+                { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' }
+            ]
+        }
+    },
+
     compatibilityDate: '2024-11-15'
 })
