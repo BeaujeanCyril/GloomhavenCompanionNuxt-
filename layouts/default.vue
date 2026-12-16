@@ -26,7 +26,7 @@ onUnmounted(() => {
 
 <template>
   <div
-      class="min-h-screen transition-colors duration-300"
+      class="min-h-screen tab:flex tab:flex-col transition-colors duration-300"
       :class="isDarkMode
         ? 'bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900'
         : 'bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50'">
@@ -125,7 +125,7 @@ onUnmounted(() => {
     </Transition>
 
     <!-- Contenu principal -->
-    <main>
+    <main class="tab:flex-1 tab:flex tab:flex-col">
       <slot />
     </main>
   </div>

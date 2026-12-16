@@ -229,7 +229,7 @@ watch(() => appStore.currentGame?.players, async (newPlayers: typeof appStore.cu
 
 <template>
   <div
-      class="min-h-screen tab:min-h-0 p-4 tab:p-2 transition-colors duration-300 flex flex-col gap-4 tab:gap-2"
+      class="min-h-screen tab:min-h-0 tab:flex-1 p-4 tab:p-2 transition-colors duration-300 flex flex-col gap-4 tab:gap-2"
       :class="isDarkMode
         ? 'bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900'
         : 'bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50'">
@@ -261,6 +261,18 @@ watch(() => appStore.currentGame?.players, async (newPlayers: typeof appStore.cu
                 @next-round="nextRound"
             />
           </div>
+
+          <!-- Tablette : second bouton plein écran avec légende, dans la barre (le bouton flottant est masqué ici pour ne rien recouvrir) -->
+          <button
+              @click="toggleFullscreen"
+              class="hidden tab:flex items-center gap-2 min-h-[44px] px-4 rounded-full bg-purple-700 text-white border-2 border-white/80 text-sm font-semibold shadow-lg flex-shrink-0"
+              :aria-label="isFullscreen ? 'Quitter le plein écran' : 'Passer en plein écran'">
+            <svg class="w-6 h-6 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path v-if="!isFullscreen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+              <path v-else stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 4v5H4m11-5v5h5M9 20v-5H4m11 5v-5h5" />
+            </svg>
+            <span>{{ isFullscreen ? 'Quitter' : 'Plein écran' }}</span>
+          </button>
 
           <!-- Bouton Sauvegarder -->
           <button
@@ -317,10 +329,10 @@ watch(() => appStore.currentGame?.players, async (newPlayers: typeof appStore.cu
     </div>
 
     <!-- Layout principal en 2 colonnes -->
-    <div class="flex gap-4 tab:gap-2 flex-1">
+    <div class="flex gap-4 tab:gap-2 flex-1 tab:min-h-0">
 
       <!-- COLONNE GAUCHE : Éléments + Deck monstre -->
-      <div class="w-[30%] flex flex-col gap-3 tab:gap-2">
+      <div class="w-[30%] tab:w-[28%] flex flex-col gap-3 tab:gap-2">
 
         <!-- Éléments en 2x3 -->
         <div
@@ -336,7 +348,7 @@ watch(() => appStore.currentGame?.players, async (newPlayers: typeof appStore.cu
 
         <!-- Deck de monstres compact -->
         <div
-            class="flex-1 backdrop-blur-sm rounded-xl p-3 shadow-2xl overflow-auto transition-colors duration-300"
+            class="flex-1 backdrop-blur-sm rounded-xl p-3 shadow-2xl overflow-auto tab:flex tab:flex-col tab:[justify-content:safe_center] transition-colors duration-300"
             :class="isDarkMode
               ? 'bg-gradient-to-r from-slate-700/90 to-slate-600/80 border border-white/10'
               : 'bg-gradient-to-r from-white/90 to-blue-100/80 border border-gray-200'">
@@ -350,13 +362,13 @@ watch(() => appStore.currentGame?.players, async (newPlayers: typeof appStore.cu
 
       <!-- COLONNE DROITE (70%) : Joueurs en 2x2 optimisé -->
       <div
-          class="w-[70%] backdrop-blur-sm rounded-xl p-2 shadow-2xl transition-colors duration-300"
+          class="w-[70%] tab:w-[72%] tab:flex tab:flex-col backdrop-blur-sm rounded-xl p-2 shadow-2xl transition-colors duration-300"
           :class="isDarkMode
             ? 'bg-gradient-to-r from-slate-700/90 to-slate-600/80 border border-white/10'
             : 'bg-gradient-to-r from-white/90 to-blue-100/80 border border-gray-200'">
         <div
             v-if="appStore.currentGame && appStore.currentGame.players && appStore.currentGame.players.length > 0"
-            class="grid grid-cols-2 grid-rows-2 gap-2 h-full w-full">
+            class="grid grid-cols-2 grid-rows-2 gap-2 h-full w-full tab:flex-1 tab:min-h-0">
           <div
               v-for="player in appStore.currentGame.players"
               :key="player.id"
@@ -460,7 +472,7 @@ watch(() => appStore.currentGame?.players, async (newPlayers: typeof appStore.cu
     <!-- Second bouton plein écran : flottant en bas à droite, avec légende, toujours accessible en jeu -->
     <button
         @click="toggleFullscreen"
-        class="fixed bottom-4 right-4 z-40 flex items-center gap-2 min-h-[44px] px-4 rounded-full bg-purple-700 text-white border-2 border-white/80 text-sm font-semibold shadow-2xl"
+        class="fixed bottom-4 right-4 z-40 tab:hidden flex items-center gap-2 min-h-[44px] px-4 rounded-full bg-purple-700 text-white border-2 border-white/80 text-sm font-semibold shadow-2xl"
         :aria-label="isFullscreen ? 'Quitter le plein écran' : 'Passer en plein écran'">
       <svg class="w-6 h-6 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
         <path v-if="!isFullscreen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />

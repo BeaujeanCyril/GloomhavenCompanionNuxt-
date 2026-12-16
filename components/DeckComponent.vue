@@ -89,17 +89,17 @@ watch(() => appStore.currentGame?.rounds.length, () => {
       class="flex justify-center items-center relative">
 
     <div
-        class="relative rounded-xl p-4 shadow-xl w-full transition-colors duration-300"
+        class="relative rounded-xl p-4 tab:p-2 shadow-xl w-full transition-colors duration-300"
         :class="isDarkMode
           ? 'bg-gradient-to-br from-slate-700 to-slate-600'
           : 'bg-gradient-to-br from-white to-blue-100'">
 
       <!-- Titre du deck avec bouton info -->
-      <div class="flex items-center justify-center gap-2 mb-3">
+      <div class="flex items-center justify-center gap-2 mb-3 tab:mb-0">
         <button
             v-if="deck.cardsHistoric.length > 0"
             @click="toggleHistoryPopup"
-            class="bg-blue-600 hover:bg-blue-700 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold transition-all"
+            class="bg-blue-600 hover:bg-blue-700 text-white rounded-full w-6 h-6 tab:w-11 tab:h-11 tab:absolute tab:top-1 tab:left-1 tab:z-10 flex items-center justify-center text-xs tab:text-base font-bold transition-all"
             title="Voir l'historique">
           i
         </button>
@@ -110,7 +110,7 @@ watch(() => appStore.currentGame?.rounds.length, () => {
         <img
             :src="currentCard.imagePath"
             :alt="currentCard.value"
-            class="max-w-[250px] h-auto rounded-lg shadow-xl" />
+            class="max-w-[250px] tab:max-w-[min(300px,34dvh)] h-auto rounded-lg shadow-xl" />
       </div>
 
       <!-- Boutons d'action -->
@@ -137,7 +137,7 @@ watch(() => appStore.currentGame?.rounds.length, () => {
           <div class="flex items-center gap-2">
             <button
                 @click="removeAnnulCard"
-                class="bg-gradient-to-r from-orange-600 to-orange-700 text-white font-bold text-2xl w-10 h-10 rounded-lg shadow-lg hover:from-orange-700 hover:to-orange-800 transition-all hover:-translate-y-0.5 flex items-center justify-center"
+                class="bg-gradient-to-r from-orange-600 to-orange-700 text-white font-bold text-2xl w-10 h-10 tab:w-11 tab:h-11 rounded-lg shadow-lg hover:from-orange-700 hover:to-orange-800 transition-all hover:-translate-y-0.5 flex items-center justify-center"
                 title="Retirer une malédiction">
               −
             </button>
@@ -149,7 +149,7 @@ watch(() => appStore.currentGame?.rounds.length, () => {
             </div>
             <button
                 @click="addAnnulCard"
-                class="bg-gradient-to-r from-red-600 to-red-700 text-white font-bold text-2xl w-10 h-10 rounded-lg shadow-lg hover:from-red-700 hover:to-red-800 transition-all hover:-translate-y-0.5 flex items-center justify-center"
+                class="bg-gradient-to-r from-red-600 to-red-700 text-white font-bold text-2xl w-10 h-10 tab:w-11 tab:h-11 rounded-lg shadow-lg hover:from-red-700 hover:to-red-800 transition-all hover:-translate-y-0.5 flex items-center justify-center"
                 title="Ajouter une malédiction">
               +
             </button>

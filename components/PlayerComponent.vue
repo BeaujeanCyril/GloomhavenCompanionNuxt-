@@ -83,12 +83,12 @@ const decreaseCoin = () => {
       <div class="absolute top-[23%] left-[11%] flex flex-col gap-14 z-10">
         <button
             @click="increaseHP"
-            class="w-12 h-10 text-4xl text-white bg-transparent hover:bg-white/20 rounded transition-all">
+            class="w-12 h-10 tab:h-11 text-4xl text-white bg-transparent hover:bg-white/20 rounded transition-all">
           +
         </button>
         <button
             @click="decreaseHP"
-            class="w-12 h-10 text-4xl text-white bg-transparent hover:bg-white/20 rounded transition-all">
+            class="w-12 h-10 tab:h-11 text-4xl text-white bg-transparent hover:bg-white/20 rounded transition-all">
           -
         </button>
       </div>
@@ -120,12 +120,12 @@ const decreaseCoin = () => {
       <div class="absolute top-[65%] left-[36%] flex flex-row gap-14 z-10">
         <button
             @click="decreaseCoin"
-            class="w-12 h-10 text-4xl text-white bg-transparent hover:bg-white/20 rounded transition-all">
+            class="w-12 h-10 tab:h-11 text-4xl text-white bg-transparent hover:bg-white/20 rounded transition-all">
           -
         </button>
         <button
             @click="increaseCoin"
-            class="w-12 h-10 text-4xl text-white bg-transparent hover:bg-white/20 rounded transition-all">
+            class="w-12 h-10 tab:h-11 text-4xl text-white bg-transparent hover:bg-white/20 rounded transition-all">
           +
         </button>
       </div>
@@ -139,24 +139,24 @@ const decreaseCoin = () => {
       <div class="absolute top-[23%] left-[80%] flex flex-col gap-14 z-10">
         <button
             @click="increaseXP"
-            class="w-12 h-10 text-4xl text-white bg-transparent hover:bg-white/20 rounded transition-all">
+            class="w-12 h-10 tab:h-11 text-4xl text-white bg-transparent hover:bg-white/20 rounded transition-all">
           +
         </button>
         <button
             @click="decreaseXP"
-            class="w-12 h-10 text-4xl text-white bg-transparent hover:bg-white/20 rounded transition-all">
+            class="w-12 h-10 tab:h-11 text-4xl text-white bg-transparent hover:bg-white/20 rounded transition-all">
           -
         </button>
       </div>
     </div>
 
     <!-- Section Effets -->
-    <div class="flex flex-wrap justify-center gap-1 mt-1 px-2">
+    <div class="flex flex-wrap justify-center gap-1 tab:gap-1.5 mt-1 tab:mt-2 px-2">
       <button
           v-for="effect in availableEffects"
           :key="effect.id"
           @click="toggleEffect(effect)"
-          class="w-8 h-8 rounded-full flex items-center justify-center text-lg transition-all duration-200 border-2"
+          class="w-8 h-8 tab:w-11 tab:h-11 rounded-full flex items-center justify-center text-lg tab:text-2xl transition-all duration-200 border-2"
           :class="[
             hasEffect(effect.name)
               ? `${effect.color} border-white shadow-lg scale-110`
