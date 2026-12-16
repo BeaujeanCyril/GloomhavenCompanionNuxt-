@@ -456,6 +456,18 @@ watch(() => appStore.currentGame?.players, async (newPlayers: typeof appStore.cu
         @generate-pins="generatePins"
     />
 
+
+    <!-- Second bouton plein écran : flottant en bas à droite, avec légende, toujours accessible en jeu -->
+    <button
+        @click="toggleFullscreen"
+        class="fixed bottom-4 right-4 z-40 flex items-center gap-2 min-h-[44px] px-4 rounded-full bg-purple-700 text-white border-2 border-white/80 text-sm font-semibold shadow-2xl"
+        :aria-label="isFullscreen ? 'Quitter le plein écran' : 'Passer en plein écran'">
+      <svg class="w-6 h-6 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path v-if="!isFullscreen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+        <path v-else stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 4v5H4m11-5v5h5M9 20v-5H4m11 5v-5h5" />
+      </svg>
+      <span>{{ isFullscreen ? 'Quitter' : 'Plein écran' }}</span>
+    </button>
   </div>
 </template>
 
