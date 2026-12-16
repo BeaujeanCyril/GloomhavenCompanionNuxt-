@@ -229,7 +229,7 @@ watch(() => appStore.currentGame?.players, async (newPlayers: typeof appStore.cu
 
 <template>
   <div
-      class="min-h-screen p-4 transition-colors duration-300 flex flex-col gap-4"
+      class="min-h-screen tab:min-h-0 p-4 tab:p-2 transition-colors duration-300 flex flex-col gap-4 tab:gap-2"
       :class="isDarkMode
         ? 'bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900'
         : 'bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50'">
@@ -238,7 +238,7 @@ watch(() => appStore.currentGame?.players, async (newPlayers: typeof appStore.cu
     <div class="flex gap-4">
       <!-- Scénario + Round + Boutons -->
       <div
-          class="flex-1 backdrop-blur-sm rounded-xl p-3 shadow-2xl transition-colors duration-300"
+          class="flex-1 backdrop-blur-sm rounded-xl p-3 tab:p-2 shadow-2xl transition-colors duration-300"
           :class="isDarkMode
             ? 'bg-gradient-to-r from-slate-700/90 to-slate-600/80 border border-white/10'
             : 'bg-gradient-to-r from-white/90 to-blue-100/80 border border-gray-200'">
@@ -250,7 +250,7 @@ watch(() => appStore.currentGame?.players, async (newPlayers: typeof appStore.cu
             <img
                 :src="appStore.currentScenario?.imagePath"
                 alt="Scénario"
-                class="w-24 h-auto rounded-lg" />
+                class="w-24 tab:w-16 h-auto rounded-lg" />
           </button>
 
           <!-- Round -->
@@ -265,7 +265,7 @@ watch(() => appStore.currentGame?.players, async (newPlayers: typeof appStore.cu
           <!-- Bouton Sauvegarder -->
           <button
               @click="saveCampaign"
-              class="flex items-center justify-center bg-gradient-to-r from-green-600 to-green-700 text-white w-10 h-10 rounded-lg font-semibold shadow-lg hover:from-green-700 hover:to-green-800 transition-all hover:-translate-y-0.5 flex-shrink-0"
+              class="flex items-center justify-center bg-gradient-to-r from-green-600 to-green-700 text-white w-10 h-10 tab:w-11 tab:h-11 rounded-lg font-semibold shadow-lg hover:from-green-700 hover:to-green-800 transition-all hover:-translate-y-0.5 flex-shrink-0"
               title="Sauvegarder la campagne">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
@@ -275,7 +275,7 @@ watch(() => appStore.currentGame?.players, async (newPlayers: typeof appStore.cu
           <!-- Bouton Dark/Light Mode -->
           <button
               @click="toggleTheme"
-              class="flex items-center justify-center bg-gradient-to-r from-amber-500 to-orange-600 text-white w-10 h-10 rounded-lg font-semibold shadow-lg hover:from-amber-600 hover:to-orange-700 transition-all hover:-translate-y-0.5 flex-shrink-0"
+              class="flex items-center justify-center bg-gradient-to-r from-amber-500 to-orange-600 text-white w-10 h-10 tab:w-11 tab:h-11 rounded-lg font-semibold shadow-lg hover:from-amber-600 hover:to-orange-700 transition-all hover:-translate-y-0.5 flex-shrink-0"
               :title="isDarkMode ? 'Mode clair' : 'Mode sombre'">
             <svg v-if="isDarkMode" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
@@ -288,7 +288,7 @@ watch(() => appStore.currentGame?.players, async (newPlayers: typeof appStore.cu
           <!-- Bouton Fullscreen -->
           <button
               @click="toggleFullscreen"
-              class="flex items-center justify-center bg-gradient-to-r from-purple-600 to-purple-700 text-white w-10 h-10 rounded-lg font-semibold shadow-lg hover:from-purple-700 hover:to-purple-800 transition-all hover:-translate-y-0.5 flex-shrink-0"
+              class="flex items-center justify-center bg-gradient-to-r from-purple-600 to-purple-700 text-white w-10 h-10 tab:w-11 tab:h-11 rounded-lg font-semibold shadow-lg hover:from-purple-700 hover:to-purple-800 transition-all hover:-translate-y-0.5 flex-shrink-0"
               :title="isFullscreen ? 'Quitter plein écran (ESC)' : 'Plein écran (F11)'">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
@@ -298,7 +298,7 @@ watch(() => appStore.currentGame?.players, async (newPlayers: typeof appStore.cu
           <!-- Bouton Connexion Joueurs -->
           <button
               @click="showPinsModal = true"
-              class="flex items-center justify-center bg-gradient-to-r from-blue-600 to-blue-700 text-white w-10 h-10 rounded-lg font-semibold shadow-lg hover:from-blue-700 hover:to-blue-800 transition-all hover:-translate-y-0.5 flex-shrink-0"
+              class="flex items-center justify-center bg-gradient-to-r from-blue-600 to-blue-700 text-white w-10 h-10 tab:w-11 tab:h-11 rounded-lg font-semibold shadow-lg hover:from-blue-700 hover:to-blue-800 transition-all hover:-translate-y-0.5 flex-shrink-0"
               title="Connexion des joueurs (QR codes)">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
@@ -308,7 +308,7 @@ watch(() => appStore.currentGame?.players, async (newPlayers: typeof appStore.cu
           <!-- Bouton Reset -->
           <button
               @click="resetScenario"
-              class="flex items-center justify-center bg-gradient-to-r from-red-600 to-red-700 text-white w-10 h-10 rounded-lg font-semibold shadow-lg hover:from-red-700 hover:to-red-800 transition-all hover:-translate-y-0.5 flex-shrink-0"
+              class="flex items-center justify-center bg-gradient-to-r from-red-600 to-red-700 text-white w-10 h-10 tab:w-11 tab:h-11 rounded-lg font-semibold shadow-lg hover:from-red-700 hover:to-red-800 transition-all hover:-translate-y-0.5 flex-shrink-0"
               title="Reset scenario">
             <span class="text-2xl transition-transform hover:rotate-180">↻</span>
           </button>
@@ -317,14 +317,14 @@ watch(() => appStore.currentGame?.players, async (newPlayers: typeof appStore.cu
     </div>
 
     <!-- Layout principal en 2 colonnes -->
-    <div class="flex gap-4 flex-1">
+    <div class="flex gap-4 tab:gap-2 flex-1">
 
       <!-- COLONNE GAUCHE : Éléments + Deck monstre -->
-      <div class="w-[30%] flex flex-col gap-3">
+      <div class="w-[30%] flex flex-col gap-3 tab:gap-2">
 
         <!-- Éléments en 2x3 -->
         <div
-            class="backdrop-blur-sm rounded-xl p-3 shadow-2xl transition-colors duration-300"
+            class="backdrop-blur-sm rounded-xl p-3 tab:p-2 shadow-2xl transition-colors duration-300"
             :class="isDarkMode
               ? 'bg-gradient-to-r from-slate-700/90 to-slate-600/80 border border-white/10'
               : 'bg-gradient-to-r from-white/90 to-blue-100/80 border border-gray-200'">

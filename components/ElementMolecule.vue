@@ -42,7 +42,7 @@ const setElementStrong = () => {
 
 <template>
   <div
-      class="flex flex-col items-center justify-center rounded-lg p-3 transition-all duration-300 relative group min-h-[80px]"
+      class="flex flex-col items-center justify-center rounded-lg p-3 tab:p-2 transition-all duration-300 relative group min-h-[80px] tab:min-h-[72px]"
       :class="getStateColor(state, isDarkMode)">
 
     <!-- Bouton + (en haut) -->
@@ -57,7 +57,7 @@ const setElementStrong = () => {
     <img
         :src="imagePath"
         :alt="name"
-        class="w-20 h-20 object-contain" />
+        class="w-20 h-20 tab:w-14 tab:h-14 object-contain" />
 
     <!-- Bouton - (en bas) -->
     <button

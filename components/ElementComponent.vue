@@ -17,7 +17,7 @@ const handleSetElementStrong = (id: number) => {
 </script>
 
 <template>
-  <div class="grid grid-cols-2 gap-3">
+  <div class="grid grid-cols-2 tab:grid-cols-3 gap-3 tab:gap-2">
     <ElementMolecule
         v-for="element in appStore.elements"
         :key="element.id"

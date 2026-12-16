@@ -37,12 +37,12 @@ onUnmounted(() => {
         :class="isDarkMode
           ? 'bg-gradient-to-r from-gray-900 to-gray-800 border-b border-white/10'
           : 'bg-gradient-to-r from-white to-blue-50 border-b border-gray-200'">
-      <div class="flex items-center justify-between px-4 py-2">
+      <div class="flex items-center justify-between px-4 py-2 tab:py-1">
         <!-- Menu et Logo -->
         <div class="flex items-center gap-4">
           <button
               @click="navigateToHome"
-              class="p-2 rounded-lg transition-colors"
+              class="p-2 tab:p-2.5 rounded-lg transition-colors"
               :class="isDarkMode
                 ? 'text-white hover:bg-white/10'
                 : 'text-gray-800 hover:bg-gray-200'">
@@ -55,7 +55,7 @@ onUnmounted(() => {
             <img
                 src="/img/General/gh.png"
                 alt="Gloomhaven Logo"
-                class="h-12 w-auto object-contain" />
+                class="h-12 tab:h-9 w-auto object-contain" />
             <span
                 class="text-lg font-semibold"
                 :class="isDarkMode ? 'text-white' : 'text-gray-800'">
@@ -69,7 +69,7 @@ onUnmounted(() => {
           <!-- Toggle Dark Mode -->
           <button
               @click="toggleTheme"
-              class="p-2 rounded-lg transition-all"
+              class="p-2 tab:p-2.5 rounded-lg transition-all"
               :class="isDarkMode
                 ? 'text-white hover:bg-white/10'
                 : 'text-gray-800 hover:bg-gray-200'">
@@ -84,7 +84,7 @@ onUnmounted(() => {
           <!-- Bouton More (popup cartes) -->
           <button
               @click="togglePopup"
-              class="p-2 rounded-lg transition-colors"
+              class="p-2 tab:p-2.5 rounded-lg transition-colors"
               :class="isDarkMode
                 ? 'text-white hover:bg-white/10'
                 : 'text-gray-800 hover:bg-gray-200'">

@@ -8,7 +8,13 @@ export default {
     "./app.vue",
   ],
   theme: {
-    extend: {},
+    extend: {
+      screens: {
+        // Tablette de jeu : écran tactile en paysage de faible hauteur (POCO Pad 1280x754/800).
+        // Un PC à souris (pointer: fine) ne bascule jamais, quelle que soit sa hauteur.
+        tab: { raw: '(pointer: coarse) and (max-height: 820px)' },
+      },
+    },
   },
   plugins: [],
 }
