@@ -2,6 +2,9 @@
 import {process} from "std-env";
 
 export default defineNuxtConfig({
+    // Securite commune du portail : jeton Keycloak + role gloomhaven.access sur toute route /api.
+    // Une route ouverte doit etre declaree dans publicRoutes (ici : uniquement ce qui a son propre secret).
+    extends: ['cyrion-core'],
     modules: [
         '@nuxtjs/tailwindcss',
         '@pinia/nuxt'
@@ -15,7 +18,9 @@ export default defineNuxtConfig({
     },
 
     runtimeConfig: {
+        cyrion: { publicRoutes: ['/api/health'] },
         public: {
+            cyrion: { app: 'gloomhaven' },
             apiBase: process.env.NUXT_PUBLIC_API_BASE ?? '' // base relative : même origine que la page (aucune IP ni port codé en dur)
         }
     },

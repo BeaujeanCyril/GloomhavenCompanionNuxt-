@@ -24,6 +24,7 @@
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",
+    "cyrion-core": "github:BeaujeanCyril/CyrionCore#v0.1.1",
     "keycloak-js": "^26.2.2",
     "nuxt": "^3.13.2",
     "pinia": "^2.1.7",
