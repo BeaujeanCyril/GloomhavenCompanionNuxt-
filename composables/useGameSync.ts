@@ -209,6 +209,7 @@ export const useGameSync = () => {
     onTrigger: () => void
   ): (() => void) => {
     if (typeof window === 'undefined') return () => {}
+    const { authenticate } = useCyrionWs()
     const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
     const url = `${proto}//${window.location.host}/_ws/game/${campaignId}/${scenarioId}`
     let socket: WebSocket | null = null
@@ -242,6 +243,13 @@ export const useGameSync = () => {
       }
       socket.onopen = () => {
         reconnectAttempts = 0
+        // Le serveur n'accepte que les pairs qui presentent leur jeton Keycloak.
+        // Sans session (joueur par PIN), on renonce au temps reel : le polling
+        // reste la, et reessayer en boucle ne servirait a rien.
+        const current = socket
+        if (current) {
+          authenticate(current).then((ok) => { if (!ok) stopped = true })
+        }
         if (pingTimer) clearInterval(pingTimer)
         pingTimer = setInterval(() => {
           if (socket && socket.readyState === WebSocket.OPEN) {

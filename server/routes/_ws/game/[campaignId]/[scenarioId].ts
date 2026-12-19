@@ -11,13 +11,17 @@ function parseIds(url: string | undefined): { campaignId: number; scenarioId: nu
   return { campaignId: c, scenarioId: s }
 }
 
-export default defineWebSocketHandler({
-  open(peer) {
-    const url = (peer as any).request?.url || (peer as any).url || ''
+type GamePeer = { send: (d: string) => void; close?: () => void; request?: { url?: string }; url?: string }
+
+// Le pair doit presenter un jeton Keycloak valide (cyrion-core) avant de
+// rejoindre la room : voir defineCyrionWebSocket.
+export default defineCyrionWebSocket<GamePeer>({
+  authed(peer) {
+    const url = peer.request?.url || peer.url || ''
     const ids = parseIds(String(url))
     if (!ids) {
       try { peer.send(JSON.stringify({ type: 'error', message: 'Invalid path' })) } catch {}
-      peer.close?.(1008, 'Invalid path')
+      peer.close?.()
       return
     }
     ;(peer as any)._campaignId = ids.campaignId
@@ -25,18 +29,7 @@ export default defineWebSocketHandler({
     joinRoom(ids.campaignId, ids.scenarioId, peer as any)
     try { peer.send(JSON.stringify({ type: 'hello', ...ids })) } catch {}
   },
-  message(peer, message) {
-    const text = typeof message === 'string' ? message : message.text?.() ?? ''
-    if (text === 'ping') {
-      try { peer.send(JSON.stringify({ type: 'pong' })) } catch {}
-    }
-  },
-  close(peer) {
-    const c = (peer as any)._campaignId
-    const s = (peer as any)._scenarioId
-    if (typeof c === 'number' && typeof s === 'number') leaveRoom(c, s, peer as any)
-  },
-  error(peer) {
+  leave(peer) {
     const c = (peer as any)._campaignId
     const s = (peer as any)._scenarioId
     if (typeof c === 'number' && typeof s === 'number') leaveRoom(c, s, peer as any)
