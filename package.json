@@ -19,6 +19,9 @@
   "prisma": {
     "seed": "tsx prisma/seed.ts"
   },
+  "engines": {
+    "node": ">=24.24.0 <25"
+  },
   "dependencies": {
     "@prisma/client": "^6.19.0",
     "keycloak-js": "^26.2.2",
