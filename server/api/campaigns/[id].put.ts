@@ -1,5 +1,6 @@
 // server/api/campaigns/[id].put.ts
 import prisma from '~/server/utils/db'
+import { requireCampaignAccess } from '~/server/utils/campaignGuard'
 
 export default defineEventHandler(async (event) => {
   const id = parseInt(event.context.params?.id || '0')
@@ -10,6 +11,8 @@ export default defineEventHandler(async (event) => {
       statusMessage: 'ID de campagne invalide'
     })
   }
+
+  await requireCampaignAccess(event, id, { write: true })
 
   const body = await readBody(event)
 
@@ -68,6 +71,10 @@ export default defineEventHandler(async (event) => {
       // 4. Mettre à jour ou créer chaque joueur
       for (const player of body.players) {
         if (player.id) {
+          // Un identifiant qui n'est pas de CETTE campagne est refusé (sinon on modifierait celle d'un autre)
+          if (!existingPlayerIds.includes(player.id)) {
+            throw createError({ statusCode: 400, statusMessage: 'Joueur étranger à la campagne' })
+          }
           // Mise à jour d'un joueur existant
           await tx.player.update({
             where: { id: player.id },
@@ -119,6 +126,8 @@ export default defineEventHandler(async (event) => {
 
     return updatedCampaign
   } catch (error: any) {
+    // Une refus volontaire (400, 404...) garde son code ; seule une vraie panne devient un 500.
+    if (error?.statusCode && error.statusCode < 500) throw error
     console.error('Erreur lors de la mise à jour de la campagne:', error)
     throw createError({
       statusCode: 500,

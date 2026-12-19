@@ -1,0 +1,6 @@
+# Sondes jouées par ~/deploy.sh après chaque déploiement.
+# chemin            code   marqueur attendu dans le corps
+# Un 401 est la bonne réponse : les routes sont construites et la session est exigée.
+# Un 200 voudrait dire que la garde cyrion-core ne protège plus rien.
+/api/campaigns      401    Authentification requise
+/cyrion/session     200    authenticated

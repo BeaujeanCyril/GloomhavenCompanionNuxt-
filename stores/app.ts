@@ -79,7 +79,7 @@ export const useAppStore = defineStore('app', {
             })
 
             if (error.value) {
-                throw new Error(error.value.statusMessage || 'Erreur lors de la création de la campagne')
+                throw new Error(error.value.data?.statusMessage || error.value.statusMessage || 'Erreur lors de la création de la campagne')
             }
 
             if (data.value) {

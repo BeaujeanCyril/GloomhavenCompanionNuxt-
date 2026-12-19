@@ -15,6 +15,8 @@ export interface Campaign {
     companyName: string
     players: Player[]
     campaignScenarios?: CampaignScenario[]
+    // Niveau d'accès de ce compte : 'owner' | 'admin' (MJ) ou 'player'
+    level?: 'owner' | 'admin' | 'player'
     // Propriété helper pour compatibilité (calculée côté client)
     scenarios?: Scenario[]
 }
@@ -27,6 +29,11 @@ export interface Player {
     xp: number
     deck: Deck
     effects: Effect[]
+    // Rattachement à un compte (fourni par le serveur)
+    isMine?: boolean
+    userId?: string | null
+    userName?: string | null
+    linked?: boolean
 }
 
 export interface PlayerGame extends Player {

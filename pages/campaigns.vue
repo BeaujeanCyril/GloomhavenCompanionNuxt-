@@ -8,6 +8,14 @@ const showEditModal = ref(false)
 const showDeleteModal = ref(false)
 const selectedCampaign = ref<Campaign | null>(null)
 const campaignToDelete = ref<Campaign | null>(null)
+const invitesCampaignId = ref<number | null>(null)
+const showInvitesModal = ref(false)
+const isManager = (c: Campaign) => c.level === 'owner' || c.level === 'admin'
+
+const openInvites = (campaign: Campaign) => {
+  invitesCampaignId.value = campaign.id ?? null
+  showInvitesModal.value = true
+}
 
 // Charger les campagnes au montage
 onMounted(async () => {
@@ -151,27 +159,40 @@ const confirmDelete = async () => {
                   :class="isDarkMode ? 'text-white/60' : 'text-gray-600'">
                 {{ campaign.players?.length || 0 }} aventurier{{ campaign.players?.length > 1 ? 's' : '' }}
               </p>
+              <p v-if="campaign.level === 'player'" class="text-sm font-semibold mt-1" :class="isDarkMode ? 'text-white/80' : 'text-gray-700'">
+                Vous êtes joueur dans cette campagne
+              </p>
             </div>
 
             <!-- Boutons d'action -->
             <div class="flex gap-1.5 sm:gap-2">
               <button
+                  v-if="isManager(campaign)"
+                  @click="openInvites(campaign)"
+                  class="flex items-center justify-center gap-1 sm:gap-2 min-h-[44px] bg-gradient-to-r from-indigo-600 to-indigo-700 text-white font-semibold py-2 px-2.5 sm:px-4 rounded-lg shadow-lg hover:from-indigo-700 hover:to-indigo-800 transition-all hover:-translate-y-0.5"
+                  title="Joueurs et MJ">
+                <span class="text-base sm:text-lg">✉️</span>
+                <span class="hidden sm:inline text-sm">Joueurs</span>
+              </button>
+              <button
+                  v-if="isManager(campaign)"
                   @click="openEditDialog(campaign)"
-                  class="flex items-center justify-center gap-1 sm:gap-2 bg-gradient-to-r from-blue-600 to-blue-700 text-white font-semibold py-2 px-2.5 sm:px-4 rounded-lg shadow-lg hover:from-blue-700 hover:to-blue-800 transition-all hover:-translate-y-0.5"
+                  class="flex items-center justify-center gap-1 sm:gap-2 bg-gradient-to-r from-blue-600 to-blue-700 text-white font-semibold min-h-[44px] py-2 px-2.5 sm:px-4 rounded-lg shadow-lg hover:from-blue-700 hover:to-blue-800 transition-all hover:-translate-y-0.5"
                   title="Éditer">
                 <span class="text-base sm:text-lg">✏️</span>
                 <span class="hidden sm:inline text-sm">Éditer</span>
               </button>
               <button
+                  v-if="isManager(campaign)"
                   @click="openDeleteDialog(campaign)"
-                  class="flex items-center justify-center gap-1 sm:gap-2 bg-gradient-to-r from-red-600 to-red-700 text-white font-semibold py-2 px-2.5 sm:px-4 rounded-lg shadow-lg hover:from-red-700 hover:to-red-800 transition-all hover:-translate-y-0.5"
+                  class="flex items-center justify-center gap-1 sm:gap-2 bg-gradient-to-r from-red-600 to-red-700 text-white font-semibold min-h-[44px] py-2 px-2.5 sm:px-4 rounded-lg shadow-lg hover:from-red-700 hover:to-red-800 transition-all hover:-translate-y-0.5"
                   title="Supprimer">
                 <span class="text-base sm:text-lg">🗑️</span>
                 <span class="hidden sm:inline text-sm">Supprimer</span>
               </button>
               <button
                   @click="setCurrentTeamAndNavigate(campaign)"
-                  class="flex items-center justify-center gap-1 sm:gap-2 bg-gradient-to-r from-green-600 to-green-700 text-white font-semibold py-2 px-2.5 sm:px-4 rounded-lg shadow-lg hover:from-green-700 hover:to-green-800 transition-all hover:-translate-y-0.5"
+                  class="flex items-center justify-center gap-1 sm:gap-2 bg-gradient-to-r from-green-600 to-green-700 text-white font-semibold min-h-[44px] py-2 px-2.5 sm:px-4 rounded-lg shadow-lg hover:from-green-700 hover:to-green-800 transition-all hover:-translate-y-0.5"
                   title="Jouer">
                 <span class="text-base sm:text-lg">▶️</span>
                 <span class="hidden sm:inline text-sm">Jouer</span>
@@ -247,6 +268,14 @@ const confirmDelete = async () => {
       :show="showEditModal"
       @close="closeEditDialog"
       @save="handleSaveCampaign"
+  />
+
+  <!-- Modal des joueurs et de la propriété -->
+  <PlayerInvitesModal
+      :show="showInvitesModal"
+      :campaign-id="invitesCampaignId"
+      @close="showInvitesModal = false"
+      @transferred="appStore.loadCampaigns()"
   />
 
   <!-- Modal de confirmation de suppression -->

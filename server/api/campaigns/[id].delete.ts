@@ -1,5 +1,6 @@
 // server/api/campaigns/[id].delete.ts
 import prisma from '~/server/utils/db'
+import { requireCampaignAccess } from '~/server/utils/campaignGuard'
 
 export default defineEventHandler(async (event) => {
   const id = parseInt(event.context.params?.id || '0')
@@ -10,6 +11,8 @@ export default defineEventHandler(async (event) => {
       statusMessage: 'ID de campagne invalide'
     })
   }
+
+  await requireCampaignAccess(event, id, { write: true })
 
   try {
     // Vérifier que la campagne existe

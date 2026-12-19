@@ -1,5 +1,6 @@
 // server/api/campaigns/[id]/save-game.post.ts
 import prisma from '~/server/utils/db'
+import { requireCampaignAccess } from '~/server/utils/campaignGuard'
 import type { Game, PlayerGame, Deck, Card } from '~/types'
 
 export default defineEventHandler(async (event) => {
@@ -11,6 +12,8 @@ export default defineEventHandler(async (event) => {
       statusMessage: 'ID de campagne invalide'
     })
   }
+
+  await requireCampaignAccess(event, campaignId, { write: true })
 
   const body = await readBody<{
     scenarioId: number

@@ -98,7 +98,8 @@ const handleFormSubmit = async () => {
     navigateTo('/campaigns')
   } catch (error) {
     console.error('Erreur lors de la création de la campagne', error)
-    toast.error('Erreur lors de la création de la campagne')
+    // Le serveur explique le refus (ex. droit Gloomhaven à demander) : on l'affiche tel quel
+    toast.error(error instanceof Error && error.message ? error.message : 'Erreur lors de la création de la campagne')
   }
 }
 </script>

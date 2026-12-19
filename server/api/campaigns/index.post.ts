@@ -1,8 +1,13 @@
 // server/api/campaigns/index.post.ts
 import prisma from '~/server/utils/db'
 import type { CreateCampaignInput } from '~/types'
+import { canHost } from '~/server/utils/campaignAccess'
 
 export default defineEventHandler(async (event) => {
+    const user = requireCyrionUser(event)
+    if (!canHost(user)) {
+        throw createError({ statusCode: 403, statusMessage: "Créer une campagne demande le droit Gloomhaven : demandez-le à l'administrateur." })
+    }
     const body = await readBody<CreateCampaignInput>(event)
 
     // Validation des données
@@ -35,6 +40,8 @@ export default defineEventHandler(async (event) => {
     const campaign = await prisma.campaign.create({
         data: {
             companyName: body.companyName,
+            ownerId: user.id,
+            ownerName: user.username,
             players: body.players && body.players.length > 0 ? {
                 create: body.players.map(player => ({
                     name: player.name,

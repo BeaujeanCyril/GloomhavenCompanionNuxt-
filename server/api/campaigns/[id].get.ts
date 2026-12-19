@@ -1,10 +1,11 @@
 // server/api/campaigns/[id].get.ts
 import prisma from '~/server/utils/db'
+import { present } from '~/server/utils/campaignAccess'
+import { requireCampaignAccess } from '~/server/utils/campaignGuard'
 
 export default defineEventHandler(async (event) => {
     const params = getRouterParams(event)
     const idParam = params.id
-    console.log('idParam =', idParam)
 
     const id = Number(idParam)
 
@@ -14,6 +15,9 @@ export default defineEventHandler(async (event) => {
             statusMessage: 'Invalid or missing id',
         })
     }
+
+    // Avant tout acces a la base : « n'existe pas » et « pas pour vous » donnent la meme reponse.
+    const { user, level } = await requireCampaignAccess(event, id)
 
     const campaign = await prisma.campaign.findUnique({
         where: { id },
@@ -46,5 +50,5 @@ export default defineEventHandler(async (event) => {
         })
     }
 
-    return campaign
+    return present(campaign, level, user.id)
 })

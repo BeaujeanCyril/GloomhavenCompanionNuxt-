@@ -5,7 +5,7 @@ const appStore = useAppStore()
 // États locaux
 const showPopup = ref(false)
 const showTimerPopup = ref(false)
-const showPinsModal = ref(false)
+const showInvitesModal = ref(false)
 const { isFullscreen, installed: installedApp, toggleFullscreen, handleFullscreenChange } = useFullscreen()
 const { isDarkMode, toggleTheme } = useTheme()
 const { showToast } = useToast()
@@ -21,31 +21,12 @@ const {
 let roundTimer: NodeJS.Timeout | null = null
 let stopWs: (() => void) | null = null
 
-// PINs des joueurs
-const playerPins = ref<Array<{ id: number, name: string, pin?: string, isConnected?: boolean }>>([])
-
-// URL de base pour les QR codes
-const baseUrl = computed(() => {
-  if (process.client) {
-    return window.location.origin
-  }
-  return ''
-})
-
 // Initialiser le timer et la synchronisation au montage
 onMounted(async () => {
   startRoundTimer()
 
   // Écouter les changements de fullscreen
   document.addEventListener('fullscreenchange', handleFullscreenChange)
-
-  // Initialiser les PINs depuis les joueurs
-  if (appStore.currentGame?.players) {
-    playerPins.value = appStore.currentGame.players.map(p => ({
-      id: p.id!,
-      name: p.name
-    }))
-  }
 
   // Synchroniser l'état du jeu et démarrer le polling
   if (appStore.currentCampaign && appStore.currentScenario && appStore.currentGame) {
@@ -184,37 +165,6 @@ const currentRound = computed(() => {
   return currentRound(appStore.currentGame)
 })
 
-// Générer les PINs pour les joueurs
-const generatePins = async () => {
-  if (!appStore.currentCampaign || !appStore.currentScenario || !appStore.currentGame) return
-
-  try {
-    const response = await $fetch('/api/player-sessions/generate', {
-      method: 'POST',
-      body: {
-        campaignId: appStore.currentCampaign.id,
-        scenarioId: appStore.currentScenario.id,
-        gameId: appStore.currentScenario.id,
-        players: appStore.currentGame.players.map((p: { id?: number, name: string }) => ({ id: p.id, name: p.name }))
-      }
-    }) as { success: boolean, pins: Array<{ playerId: number, playerName: string, pin: string }> }
-
-    if (response.success) {
-      // Mettre à jour les PINs
-      playerPins.value = response.pins.map(p => ({
-        id: p.playerId,
-        name: p.playerName,
-        pin: p.pin,
-        isConnected: false
-      }))
-      showToast('Codes PIN générés avec succès', 'success')
-    }
-  } catch (error) {
-    console.error('Erreur génération PINs:', error)
-    showToast('Erreur lors de la génération des PINs', 'error')
-  }
-}
-
 // Synchroniser les modifications du GM vers le serveur
 watch(() => appStore.currentGame?.players, async (newPlayers: typeof appStore.currentGame.players | undefined) => {
   if (newPlayers && appStore.currentCampaign && appStore.currentScenario) {
@@ -309,11 +259,12 @@ watch(() => appStore.currentGame?.players, async (newPlayers: typeof appStore.cu
             </svg>
           </button>
 
-          <!-- Bouton Connexion Joueurs -->
+          <!-- Bouton Joueurs de la campagne -->
           <button
-              @click="showPinsModal = true"
-              class="flex items-center justify-center bg-gradient-to-r from-blue-600 to-blue-700 text-white w-10 h-10 tab:w-11 tab:h-11 rounded-lg font-semibold shadow-lg hover:from-blue-700 hover:to-blue-800 transition-all hover:-translate-y-0.5 flex-shrink-0"
-              title="Connexion des joueurs (QR codes)">
+              @click="showInvitesModal = true"
+              class="flex items-center justify-center bg-gradient-to-r from-blue-600 to-blue-700 text-white w-11 h-11 rounded-lg font-semibold shadow-lg hover:from-blue-700 hover:to-blue-800 transition-all hover:-translate-y-0.5 flex-shrink-0"
+              title="Joueurs de la campagne"
+              aria-label="Joueurs de la campagne">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
             </svg>
@@ -461,13 +412,12 @@ watch(() => appStore.currentGame?.players, async (newPlayers: typeof appStore.cu
       </div>
     </Transition>
 
-    <!-- Modal Connexion Joueurs -->
-    <PlayerPinsModal
-        :show="showPinsModal"
-        :players="playerPins"
-        :base-url="baseUrl"
-        @close="showPinsModal = false"
-        @generate-pins="generatePins"
+    <!-- Modal Joueurs de la campagne -->
+    <PlayerInvitesModal
+        :show="showInvitesModal"
+        :campaign-id="appStore.currentCampaign?.id"
+        @close="showInvitesModal = false"
+        @transferred="navigateTo('/')"
     />
 
 

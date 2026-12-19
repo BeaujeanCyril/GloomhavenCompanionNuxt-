@@ -18,9 +18,9 @@ export default defineNuxtConfig({
     },
 
     runtimeConfig: {
-        cyrion: { publicRoutes: ['/api/health'] },
+        cyrion: { publicRoutes: ['/api/health'], requireRole: false, ownerParams: 'none' },
         public: {
-            cyrion: { app: 'gloomhaven' },
+            cyrion: { app: 'gloomhaven', sessionMode: true },
             apiBase: process.env.NUXT_PUBLIC_API_BASE ?? '' // base relative : même origine que la page (aucune IP ni port codé en dur)
         }
     },

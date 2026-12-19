@@ -11,10 +11,15 @@ datasource db {
 model Campaign {
   id                Int                @id @default(autoincrement())
   companyName       String
+  /// Compte Keycloak (sub) du MJ. Null = campagne d'avant les comptes : seul un superadmin y accède.
+  ownerId           String?
+  ownerName         String?
   players           Player[]
   campaignScenarios CampaignScenario[]
   createdAt         DateTime           @default(now())
   updatedAt         DateTime           @updatedAt
+
+  @@index([ownerId])
 }
 
 model Player {
@@ -23,11 +28,16 @@ model Player {
   healthPointsMax Int
   coins           Int          @default(0)
   xp              Int          @default(0)
+  /// Compte Keycloak (sub) du joueur qui incarne ce personnage. Null = pas encore rattaché.
+  userId          String?
+  userName        String?
   campaignId      Int
   campaign        Campaign     @relation(fields: [campaignId], references: [id], onDelete: Cascade)
   deck            Deck?
   effects         Effect[]
   playerGames     PlayerGame[]
+
+  @@index([userId])
 }
 
 model Effect {

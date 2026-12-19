@@ -9,6 +9,7 @@ interface Effect {
 export const useGameSync = () => {
   const isConnected = ref(false)
   const lastSync = ref<Date | null>(null)
+  const lastError = ref<string | null>(null)
   let pollInterval: NodeJS.Timeout | null = null
 
   // Game Master: Envoyer l'état du jeu au serveur
@@ -101,8 +102,26 @@ export const useGameSync = () => {
     isConnected.value = true
   }
 
+  // Joueur : le personnage est celui rattaché à son compte (cookie de session)
+  interface PlayerContext {
+    campaignId: number
+    scenarioId: number
+    playerId?: number
+  }
+
+  const meQuery = (ctx: PlayerContext) => ({
+    campaignId: ctx.campaignId,
+    scenarioId: ctx.scenarioId,
+    ...(ctx.playerId ? { playerId: ctx.playerId } : {})
+  })
+
+  const errorMessage = (error: unknown, fallback: string): string => {
+    const err = error as { data?: { statusMessage?: string }, statusMessage?: string }
+    return err?.data?.statusMessage || err?.statusMessage || fallback
+  }
+
   // Joueur: Récupérer ses données
-  const fetchPlayerData = async (pin: string) => {
+  const fetchPlayerData = async (ctx: PlayerContext) => {
     try {
       const response = await $fetch<{
         success: boolean
@@ -121,20 +140,22 @@ export const useGameSync = () => {
           coins: number
           effects?: Effect[]
         } | null
-      }>(`/api/game-sync/player/${pin}`)
+      }>('/api/game-sync/me', { query: meQuery(ctx) })
 
       lastSync.value = new Date()
       isConnected.value = true
+      lastError.value = null
       return response
     } catch (error) {
       console.error('Erreur fetch player data:', error)
+      lastError.value = errorMessage(error, 'Impossible de joindre la partie. Vérifiez votre connexion.')
       isConnected.value = false
       return null
     }
   }
 
   // Joueur: Mettre à jour ses stats
-  const updatePlayerStats = async (pin: string, stats: {
+  const updatePlayerStats = async (ctx: PlayerContext, stats: {
     healthPoints?: number
     scenarioXp?: number
     coins?: number
@@ -152,8 +173,9 @@ export const useGameSync = () => {
           coins: number
           effects?: Effect[]
         }
-      }>(`/api/game-sync/player/${pin}`, {
+      }>('/api/game-sync/me', {
         method: 'POST',
+        query: meQuery(ctx),
         body: stats
       })
 
@@ -167,7 +189,7 @@ export const useGameSync = () => {
 
   // Joueur: Démarrer le polling pour les mises à jour du GM
   const startPlayerPolling = (
-    pin: string,
+    ctx: PlayerContext,
     onUpdate: (playerData: {
       id: number
       name: string
@@ -182,7 +204,7 @@ export const useGameSync = () => {
     stopPolling()
 
     pollInterval = setInterval(async () => {
-      const response = await fetchPlayerData(pin)
+      const response = await fetchPlayerData(ctx)
       if (response && response.playerData) {
         onUpdate(response.playerData)
       }
@@ -243,9 +265,9 @@ export const useGameSync = () => {
       }
       socket.onopen = () => {
         reconnectAttempts = 0
-        // Le serveur n'accepte que les pairs qui presentent leur jeton Keycloak.
-        // Sans session (joueur par PIN), on renonce au temps reel : le polling
-        // reste la, et reessayer en boucle ne servirait a rien.
+        // La connexion est authentifiee par le cookie de session. Si elle ne l'est
+        // pas, on renonce au temps reel : le polling reste la, et reessayer en
+        // boucle ne servirait a rien.
         const current = socket
         if (current) {
           authenticate(current).then((ok) => { if (!ok) stopped = true })
@@ -291,6 +313,7 @@ export const useGameSync = () => {
   return {
     isConnected,
     lastSync,
+    lastError,
     syncGameState,
     fetchGameState,
     fetchPlayerData,

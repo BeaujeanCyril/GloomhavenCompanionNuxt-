@@ -1,17 +1,27 @@
-<!-- pages/player/[pin].vue -->
+<!-- pages/player/[campaignId]/[scenarioId].vue -->
 <script setup lang="ts">
 const route = useRoute()
 const router = useRouter()
-const pin = route.params.pin as string
+const campaignId = Number(route.params.campaignId)
+const scenarioId = Number(route.params.scenarioId)
+const queryPlayerId = Number(route.query.playerId)
+// Le personnage est celui rattaché au compte ; playerId ne sert qu'à choisir parmi plusieurs
+const ctx = {
+  campaignId,
+  scenarioId,
+  ...(queryPlayerId ? { playerId: queryPlayerId } : {})
+}
 
 const { isDarkMode, initTheme } = useTheme()
+const { isAuthenticated, initKeycloak, login } = useAuth()
 const {
   fetchPlayerData,
   updatePlayerStats,
   startPlayerPolling,
   stopPolling,
   startGameWebSocket,
-  isConnected
+  isConnected,
+  lastError
 } = useGameSync()
 
 let stopWs: (() => void) | null = null
@@ -60,12 +70,18 @@ const lastSyncTime = ref<Date | null>(null)
 onMounted(async () => {
   initTheme()
 
+  await initKeycloak()
+  if (!isAuthenticated.value) {
+    login()
+    return
+  }
+
   try {
-    // Vérifier le PIN et récupérer les données initiales
-    const response = await fetchPlayerData(pin)
+    // Récupérer les données initiales de mon personnage
+    const response = await fetchPlayerData(ctx)
 
     if (!response) {
-      throw new Error('Session invalide ou PIN expiré')
+      throw new Error(lastError.value || 'Impossible de charger votre personnage dans cette partie')
     }
 
     playerName.value = response.session.playerName
@@ -87,14 +103,14 @@ onMounted(async () => {
     }
 
     // Démarrer le polling pour recevoir les mises à jour du GM (failsafe)
-    startPlayerPolling(pin, applyUpdate, 3000)
+    startPlayerPolling(ctx, applyUpdate, 3000)
 
     // WebSocket en parallèle : push instantané quand le GM ou un autre joueur change l'état
     stopWs = startGameWebSocket(
         response.session.campaignId,
         response.session.gameId,
         async () => {
-          const r = await fetchPlayerData(pin)
+          const r = await fetchPlayerData(ctx)
           if (r && r.playerData) applyUpdate(r.playerData)
         }
     )
@@ -190,7 +206,7 @@ const syncStats = async () => {
   lastLocalEditAt = Date.now()
   isSyncing.value = true
   try {
-    const result = await updatePlayerStats(pin, {
+    const result = await updatePlayerStats(ctx, {
       healthPoints: playerData.value.healthPoints,
       scenarioXp: playerData.value.scenarioXp,
       coins: playerData.value.coins,
@@ -205,7 +221,7 @@ const syncStats = async () => {
   }
 }
 
-// Retour à la page de connexion
+// Retour à la liste de mes personnages
 const goBack = () => {
   router.push('/player')
 }
@@ -247,11 +263,11 @@ const goBack = () => {
         </p>
         <button
             @click="goBack"
-            class="px-6 py-3 rounded-xl font-semibold transition-all"
+            class="min-h-[44px] px-6 py-3 rounded-xl font-semibold transition-all"
             :class="isDarkMode
               ? 'bg-amber-600 hover:bg-amber-500 text-white'
               : 'bg-indigo-600 hover:bg-indigo-500 text-white'">
-          Réessayer
+          Retour à mes personnages
         </button>
       </div>
     </div>
@@ -262,10 +278,11 @@ const goBack = () => {
       <div class="flex items-center justify-between mb-6">
         <button
             @click="goBack"
-            class="p-2 rounded-lg transition-colors"
+            class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg transition-colors"
             :class="isDarkMode
               ? 'text-gray-400 hover:bg-white/10'
-              : 'text-gray-600 hover:bg-gray-200'">
+              : 'text-gray-600 hover:bg-gray-200'"
+            aria-label="Retour à mes personnages">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
           </svg>
@@ -296,9 +313,6 @@ const goBack = () => {
               :class="isDarkMode ? 'text-white' : 'text-gray-800'">
             {{ playerData.name }}
           </h1>
-          <p class="text-sm mt-1" :class="isDarkMode ? 'text-gray-400' : 'text-gray-500'">
-            PIN: {{ pin }}
-          </p>
         </div>
 
         <!-- Stats -->
@@ -448,7 +462,7 @@ const goBack = () => {
                   v-for="effect in availableEffects"
                   :key="effect.id"
                   @click="toggleEffect(effect)"
-                  class="w-10 h-10 rounded-full flex items-center justify-center text-xl transition-all duration-200 border-2 active:scale-95"
+                  class="w-11 h-11 rounded-full flex items-center justify-center text-xl transition-all duration-200 border-2 active:scale-95"
                   :class="[
                     hasEffect(effect.name)
                       ? `${effect.color} border-white shadow-lg scale-110`
@@ -457,6 +471,8 @@ const goBack = () => {
                         : 'bg-gray-200 border-gray-300 opacity-50 hover:opacity-80 hover:scale-105'
                   ]"
                   :title="effect.name"
+                :aria-label="effect.name"
+                :aria-pressed="hasEffect(effect.name)"
               >
                 {{ effect.icon }}
               </button>
